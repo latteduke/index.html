@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>คัดลอก Hashtag | FUJIFILM X-T6</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #1a1a1a;
+    --paper: #f5f5f2;
+    --red: #e60012;
+    --red-dark: #b8000e;
+    --ok: #0a8a4a;
+    --line: #d9d9d4;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    font-family: "Noto Sans Thai", system-ui, -apple-system, "Segoe UI", sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 24px 20px;
+  }
+  main { width: 100%; max-width: 440px; margin: 0 auto; }
+  h1 {
+    font-size: clamp(2rem, 9vw, 2.6rem);
+    font-weight: 800;
+    line-height: 1.15;
+    margin: 0 0 12px;
+  }
+  .sub { margin: 0 0 28px; font-size: 1rem; line-height: 1.6; color: #4a4a46; }
+  .tags {
+    display: flex; flex-wrap: wrap; gap: 8px;
+    padding: 0; margin: 0 0 20px; list-style: none;
+  }
+  .tags button {
+    font: inherit; font-weight: 600; font-size: 1rem;
+    background: #fff; color: var(--ink);
+    border: 1.5px solid var(--line); border-radius: 999px;
+    padding: 10px 16px; cursor: pointer;
+  }
+  .tags button:active { border-color: var(--red); }
+  .tags button.done { border-color: var(--ok); color: var(--ok); }
+  #copyAll {
+    width: 100%;
+    font: inherit; font-weight: 800; font-size: 1.15rem;
+    background: var(--red); color: #fff;
+    border: 0; border-radius: 14px;
+    padding: 18px 20px; cursor: pointer;
+    transition: background .15s;
+  }
+  #copyAll:hover { background: var(--red-dark); }
+  #copyAll.done { background: var(--ok); }
+  :is(button):focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+  .hint { margin: 14px 0 0; font-size: .9rem; color: #6a6a66; text-align: center; }
+  #fallback {
+    display: none; width: 100%; margin-top: 14px;
+    font: inherit; font-size: 1rem; padding: 12px;
+    border: 1.5px solid var(--line); border-radius: 10px; resize: none;
+  }
+  @media (prefers-reduced-motion: reduce) { #copyAll { transition: none; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>คัดลอก Hashtag</h1>
+  <p class="sub">กดปุ่มด้านล่าง แล้ววางในแคปชั่น Instagram ได้เลย</p>
+
+  <ul class="tags" id="chips"></ul>
+
+  <button id="copyAll" type="button">คัดลอกทั้งหมด</button>
+  <p class="hint">หรือแตะแต่ละ hashtag เพื่อคัดลอกทีละอัน</p>
+  <textarea id="fallback" rows="3" readonly aria-label="Hashtag ทั้งหมด"></textarea>
+</main>
+
+<script>
+  var TAGS = ["#FujifilmThailand", "#XT6", "#XTransCMOS6HR", "#NewGeneration6"];
+  var ALL = TAGS.join(" ");
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      ta.setSelectionRange(0, text.length);
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch (e) {}
+      document.body.removeChild(ta);
+      ok ? resolve() : reject();
+    });
+  }
+
+  function showFallback() {
+    var f = document.getElementById("fallback");
+    f.value = ALL;
+    f.style.display = "block";
+    f.focus();
+    f.select();
+  }
+
+  function flash(el, doneText, original) {
+    el.classList.add("done");
+    el.textContent = doneText;
+    setTimeout(function () {
+      el.classList.remove("done");
+      el.textContent = original;
+    }, 2000);
+  }
+
+  var chips = document.getElementById("chips");
+  TAGS.forEach(function (tag) {
+    var li = document.createElement("li");
+    var b = document.createElement("button");
+    b.type = "button";
+    b.textContent = tag;
+    b.addEventListener("click", function () {
+      copyText(tag).then(function () {
+        flash(b, "คัดลอกแล้ว ✓", tag);
+      }, showFallback);
+    });
+    li.appendChild(b);
+    chips.appendChild(li);
+  });
+
+  var all = document.getElementById("copyAll");
+  all.addEventListener("click", function () {
+    copyText(ALL).then(function () {
+      flash(all, "คัดลอกแล้ว ✓", "คัดลอกทั้งหมด");
+    }, showFallback);
+  });
+</script>
+</body>
+</html>
